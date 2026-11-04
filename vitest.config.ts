@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 // Test API memakai database SQLite terpisah (prisma/test.db) yang di-reset tiap run.
-export const TEST_ENV = { DATABASE_URL: 'file:./test.db', SESSION_SECRET: 'test-secret', DEMO_MODE: 'false' };
+export const TEST_ENV = { DATABASE_URL: 'file:./test.db', SESSION_SECRET: 'test-secret', DEMO_MODE: 'false', UPLOAD_DIR: './uploads-test', MAX_UPLOAD_MB: '1' };
 
 export default defineConfig({
   test: {

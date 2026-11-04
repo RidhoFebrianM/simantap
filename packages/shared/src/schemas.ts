@@ -3,6 +3,9 @@ import { BIDANG_MATERIALS, KLASIFIKASIS, KLASIFIKASI_FINALS, KONDISIS, ROLES, SA
 import { todayWib } from './format';
 
 const wajib = (field: string) => z.string().trim().min(1, `${field} wajib diisi`);
+// Angka dari form/multipart: string kosong = belum diisi (bukan 0, yang dihasilkan coerce bawaan).
+const angka = (field: string) =>
+  z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.coerce.number({ error: `${field} wajib diisi` }));
 
 export const loginSchema = z.object({
   identifier: wajib('Email/NIP'),
@@ -24,15 +27,15 @@ export const materialCreateSchema = z
     bidang: z.enum(BIDANG_MATERIALS, 'Bidang pengusul wajib dipilih'),
     locationId: z.string().trim().optional().transform((v) => v || null),
     lokasiLainnya: z.string().trim().optional().transform((v) => v || null),
-    jumlah: z.coerce.number().int('Jumlah harus bilangan bulat').min(1, 'Jumlah minimal 1'),
+    jumlah: angka('Jumlah').pipe(z.number().int('Jumlah harus bilangan bulat').min(1, 'Jumlah minimal 1')),
     satuan: z.enum(SATUANS, 'Satuan wajib dipilih'),
     kondisi: z.enum(KONDISIS, 'Kondisi fisik wajib dipilih'),
     tanggalInventarisasi: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal inventarisasi tidak valid')
       .refine((d) => d <= todayWib(), 'Tanggal inventarisasi tidak boleh di masa depan'),
-    lamaIdleBulan: z.coerce.number().min(0, 'Lama idle minimal 0').multipleOf(0.5, 'Lama idle kelipatan 0,5 bulan'),
-    nilaiEstimasi: z.coerce.number().int('Estimasi nilai harus rupiah bulat').min(0, 'Estimasi nilai minimal 0'),
+    lamaIdleBulan: angka('Lama idle').pipe(z.number().min(0, 'Lama idle minimal 0').multipleOf(0.5, 'Lama idle kelipatan 0,5 bulan')),
+    nilaiEstimasi: angka('Estimasi nilai').pipe(z.number().int('Estimasi nilai harus rupiah bulat').min(0, 'Estimasi nilai minimal 0')),
     klasifikasiAwal: z.enum(KLASIFIKASIS, 'Klasifikasi awal wajib dipilih'),
     alasanIdle: wajib('Alasan / latar belakang idle'),
     deskripsiKondisi: z.string().trim().optional().transform((v) => v || 'Pemeriksaan visual fisik di unit.'),

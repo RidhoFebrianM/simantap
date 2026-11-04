@@ -94,6 +94,14 @@ describe('skema material', () => {
     expect(r.jumlah).toBe(2);
     expect(r.deskripsiKondisi).toBe('Pemeriksaan visual fisik di unit.');
   });
+  it('angka kosong = wajib diisi, bukan 0', () => {
+    const r = materialCreateSchema.safeParse({ ...valid, nilaiEstimasi: '', jumlah: ' ' });
+    expect(r.success).toBe(false);
+    const msgs = r.error!.issues.map((i) => i.message);
+    expect(msgs).toContain('Estimasi nilai wajib diisi');
+    expect(msgs).toContain('Jumlah wajib diisi');
+    expect(materialCreateSchema.parse({ ...valid, nilaiEstimasi: '0' }).nilaiEstimasi).toBe(0);
+  });
   it('menolak tanggal masa depan & lokasi kosong', () => {
     expect(materialCreateSchema.safeParse({ ...valid, tanggalInventarisasi: '2999-01-01' }).success).toBe(false);
     expect(materialCreateSchema.safeParse({ ...valid, locationId: '' }).success).toBe(false);

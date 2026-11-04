@@ -1,28 +1,17 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AlertTriangle } from 'lucide-react';
 import { AppLayout } from './components/layout/AppLayout';
 import { Spinner } from './components/ui';
-import { ME_KEY, useCurrentUser, useMe } from './hooks/data';
-import { ApiError } from './lib/api';
+import { useCurrentUser, useMe } from './hooks/data';
 import { canAccess, ROUTES } from './lib/nav';
+import { queryClient } from './lib/queryClient';
 import { ChangePasswordPage } from './routes/ChangePasswordPage';
+import { InventoryPage } from './routes/InventoryPage';
 import { LoginPage } from './routes/LoginPage';
 import { AccessDenied, NotFound, Placeholder } from './routes/misc';
-
-// Sesi berakhir di request mana pun → kembali ke layar login; 403 "wajib ganti password" → muat ulang profil.
-const onApiError = (e: Error) => {
-  if (!(e instanceof ApiError)) return;
-  if (e.status === 401) queryClient.setQueryData(ME_KEY, null);
-  if (e.status === 403 && e.message.includes('mengganti password')) queryClient.invalidateQueries({ queryKey: ME_KEY });
-};
-const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: onApiError }),
-  mutationCache: new MutationCache({ onError: onApiError }),
-  defaultOptions: { queries: { staleTime: 5_000, retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 } },
-});
 
 function Guard({ path, children }: { path: string; children: ReactNode }) {
   const { user } = useCurrentUser();
@@ -59,7 +48,7 @@ function Root() {
     <Routes>
       <Route element={<AppLayout />}>
         {page(ROUTES.dashboard, <Placeholder title="Dashboard Inventarisasi Material" subtitle="Ringkasan material idle/rusak PLN IP UBP Kepri" stage={5} />)}
-        {page(ROUTES.inventory, <Placeholder title="Formulir Inventarisasi Material Baru" stage={3} />)}
+        {page(ROUTES.inventory, <InventoryPage />)}
         {page(ROUTES.database, <Placeholder title="Database Material" stage={5} />)}
         {page(ROUTES.validation, <Placeholder eyebrow="Modul Khusus Akuntansi" title="Validasi Klasifikasi Material" stage={4} />)}
         {page(ROUTES.approval, <Placeholder eyebrow="Modul Manajemen Unit" title="Persetujuan (Approval) Usulan Material" stage={4} />)}

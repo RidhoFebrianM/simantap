@@ -10,3 +10,4 @@ test-results/
 playwright-report/
 *.log
 prisma/test.db*
+uploads-test/

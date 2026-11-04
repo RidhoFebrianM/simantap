@@ -62,19 +62,20 @@ describe('data layout', () => {
     const n = await prisma.notification.create({
       data: { title: 'Uji', message: 'Pesan uji', type: 'INFO', targetRoles: JSON.stringify(['AKUNTANSI', 'ADMIN']) },
     });
-    const unreadB = (await b.agent.get('/api/notifications')).body.unreadCount;
+    // Cek notifikasi ini saja: file test lain berjalan paralel dan ikut membuat notifikasi.
+    const readAtOf = async (agent: typeof a.agent) =>
+      (await agent.get('/api/notifications?limit=200')).body.items.find((x: { id: string }) => x.id === n.id)?.readAt;
 
     expect((await a.agent.post(`/api/notifications/${n.id}/read`)).status).toBe(200);
-    const listA = (await a.agent.get('/api/notifications')).body;
-    expect(listA.items.find((x: { id: string }) => x.id === n.id).readAt).not.toBeNull();
-    expect((await b.agent.get('/api/notifications')).body.unreadCount).toBe(unreadB);
+    expect(await readAtOf(a.agent)).not.toBeNull();
+    expect(await readAtOf(b.agent)).toBeNull();
 
     // Peran di luar target tidak melihat & tidak bisa menandai.
     expect((await op.agent.get('/api/notifications')).body.items.some((x: { id: string }) => x.id === n.id)).toBe(false);
     expect((await op.agent.post(`/api/notifications/${n.id}/read`)).status).toBe(404);
 
     await b.agent.post('/api/notifications/read-all');
-    expect((await b.agent.get('/api/notifications')).body.unreadCount).toBe(0);
+    expect(await readAtOf(b.agent)).not.toBeNull();
   });
 
   it('sync version berubah saat data berubah', async () => {

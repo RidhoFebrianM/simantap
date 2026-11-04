@@ -38,7 +38,7 @@ authRouter.post('/logout', requireAuth, async (req, res) => {
 });
 
 authRouter.get('/me', requireAuth, (req, res) => {
-  res.json({ user: publicUser(req.user!), config: { syncIntervalMs: env.syncIntervalMs, demoMode: env.demoMode } });
+  res.json({ user: publicUser(req.user!), config: { syncIntervalMs: env.syncIntervalMs, demoMode: env.demoMode, maxUploadMb: env.maxUploadMb } });
 });
 
 authRouter.post('/change-password', requireAuth, async (req, res) => {

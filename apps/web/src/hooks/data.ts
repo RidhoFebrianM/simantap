@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../lib/api';
-import type { Me, Notification, Summary, User } from '../lib/types';
+import type { MasterItem, Me, Notification, Summary, User } from '../lib/types';
 
-export const ME_KEY = ['me'] as const;
+import { ME_KEY } from '../lib/queryClient';
+export { ME_KEY };
 
 // null = belum login (401). Error lain (server mati) tetap dilempar.
 export const useMe = () =>
@@ -53,6 +54,9 @@ export function useChangePassword() {
     onSuccess: ({ user }) => qc.setQueryData<Me | null>(ME_KEY, (old) => (old ? { ...old, user } : old)),
   });
 }
+
+export const useLocations = () => useQuery({ queryKey: ['locations'], queryFn: () => api<MasterItem[]>('/locations'), staleTime: 60_000 });
+export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => api<MasterItem[]>('/categories'), staleTime: 60_000 });
 
 export const useSummary = () => useQuery({ queryKey: ['summary'], queryFn: () => api<Summary>('/dashboard/summary') });
 

@@ -1,4 +1,4 @@
-import type { NotifType, Role, Status } from '@simantap/shared';
+import type { Klasifikasi, NotifType, Role, Status } from '@simantap/shared';
 
 export interface User {
   id: string;
@@ -16,7 +16,25 @@ export interface User {
 
 export interface Me {
   user: User;
-  config: { syncIntervalMs: number; demoMode: boolean };
+  config: { syncIntervalMs: number; demoMode: boolean; maxUploadMb: number };
+}
+
+export interface MasterItem {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  unit?: string;
+  isActive: boolean;
+}
+
+export interface MaterialDetail {
+  id: string;
+  kodeMaterial: string;
+  namaMaterial: string;
+  bidang: 'OPERASI' | 'PEMELIHARAAN';
+  klasifikasiAwal: Klasifikasi;
+  status: Status;
 }
 
 export interface Summary {
