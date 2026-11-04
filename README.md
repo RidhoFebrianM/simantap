@@ -3,7 +3,7 @@
 Sistem Inventarisasi Material Terintegrasi Akuntansi & Pemeliharaan, PLN Indonesia Power UBP Kepulauan Riau.
 Spesifikasi lengkap: [`PRD_SIMANTAP.md`](PRD_SIMANTAP.md). Keputusan di luar PRD: [`DECISIONS.md`](DECISIONS.md).
 
-> Status: **Tahap 1 (Fondasi)** dari 7 tahap di PRD §14.
+> Status: **Tahap 2 (Auth & Layout)** dari 7 tahap di PRD §14 selesai. Halaman modul masih kerangka; diisi di Tahap 3–6.
 
 ## Prasyarat
 Node.js 20+ (diuji di 22), npm 10+.
@@ -48,7 +48,8 @@ uploads/          file unggahan (tidak masuk git)
 ## Deploy (ringkas)
 1. Ganti `provider` di `prisma/schema.prisma` ke `postgresql`, isi `DATABASE_URL` PostgreSQL, hapus folder `prisma/migrations` lalu `npx prisma migrate dev --name init` sekali untuk membuat migrasi PostgreSQL.
 2. Di server: `npm ci && npm run build && npm run db:deploy && npm run db:seed`.
-3. `NODE_ENV=production npm start` (SESSION_SECRET min. 32 karakter wajib).
+3. `NODE_ENV=production npm start` (SESSION_SECRET min. 32 karakter wajib; cookie `Secure` aktif, jadi wajib HTTPS).
+4. Di belakang reverse proxy (nginx): set `TRUST_PROXY=1` dan teruskan header `Host` asli (`proxy_set_header Host $host;`).
 
 Panduan deploy lengkap menyusul di Tahap 7.
 

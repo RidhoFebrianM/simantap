@@ -59,7 +59,7 @@ export const userBaseSchema = z.object({
   position: z.string().trim().optional().default(''),
   bidang: z.string().trim().optional().default(''),
   skNomor: z.string().trim().optional().default(''),
-  email: z.email('Email tidak valid'),
+  email: z.email('Email tidak valid').transform((v) => v.toLowerCase()),
 });
 export const userCreateSchema = userBaseSchema.extend({ password: z.string().min(8, 'Password awal minimal 8 karakter') });
 

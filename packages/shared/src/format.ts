@@ -22,5 +22,8 @@ export const formatTanggalWaktu = (d: Date | string) => {
   return `${p.day} ${p.month.replace('.', '')} ${p.year} ${p.hour}.${p.minute}`;
 };
 
+const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: APP_TIMEZONE });
+export const formatJam = (d: Date | string | number) => jam.format(new Date(d));
+
 // Tanggal hari ini (YYYY-MM-DD) di zona WIB, untuk default & validasi "tidak di masa depan".
 export const todayWib = () => new Intl.DateTimeFormat('en-CA', { timeZone: APP_TIMEZONE }).format(new Date());

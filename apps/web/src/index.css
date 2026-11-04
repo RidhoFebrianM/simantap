@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Kelas warna status/peran didefinisikan di paket shared (di luar folder web). */
+@source '../../../packages/shared/src';
 
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;

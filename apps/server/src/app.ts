@@ -3,17 +3,33 @@ import { resolve } from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import { env, ROOT_DIR } from './env';
+import { checkOrigin, loadSession, requireAuth } from './middleware/auth';
 import { errorHandler, notFound } from './middleware/error';
+import { authRouter } from './routes/auth';
+import { dashboardRouter } from './routes/dashboard';
 import { healthRouter } from './routes/health';
+import { materialsRouter } from './routes/materials';
+import { notificationsRouter } from './routes/notifications';
+import { syncRouter } from './routes/sync';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', env.trustProxy);
   app.use(helmet());
   app.use(express.json({ limit: '1mb' }));
 
   const api = express.Router();
+  api.use(checkOrigin, loadSession);
+  // Publik: health & login. auth router menjaga /me, /logout, /change-password sendiri.
   api.use(healthRouter);
+  api.use('/auth', authRouter);
+  // Semua di bawah ini wajib sesi (BR-10: pelaku selalu req.user).
+  api.use(requireAuth);
+  api.use('/dashboard', dashboardRouter);
+  api.use('/materials', materialsRouter);
+  api.use('/notifications', notificationsRouter);
+  api.use('/sync', syncRouter);
   api.use(notFound);
   app.use('/api', api);
 

@@ -21,4 +21,6 @@ export const env = {
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 10),
   syncIntervalMs: Number(process.env.SYNC_INTERVAL_MS ?? 10000),
   demoMode: process.env.DEMO_MODE === 'true',
+  // Isi jumlah hop (mis. 1) bila di belakang reverse proxy, agar req.ip (rate limit login) = IP klien asli.
+  trustProxy: Number(process.env.TRUST_PROXY) || false,
 };

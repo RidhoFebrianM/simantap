@@ -11,9 +11,12 @@
   },
   "dependencies": {
     "@simantap/shared": "*",
+    "@tanstack/react-query": "^5.105.3",
     "lucide-react": "^0.500.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router": "^7.18.5",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",

@@ -1,5 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
+// Test API memakai database SQLite terpisah (prisma/test.db) yang di-reset tiap run.
+export const TEST_ENV = { DATABASE_URL: 'file:./test.db', SESSION_SECRET: 'test-secret', DEMO_MODE: 'false' };
+
 export default defineConfig({
-  test: { include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'] },
+  test: {
+    include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'],
+    env: TEST_ENV,
+    globalSetup: ['./apps/server/src/test/global-setup.ts'],
+  },
 });
