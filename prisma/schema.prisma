@@ -1,0 +1,208 @@
+// SQLite untuk dev. Produksi: ganti provider ke "postgresql" + DATABASE_URL, lalu `prisma migrate deploy`.
+// Enum disimpan sebagai String (SQLite); nilai sah dijaga oleh skema zod di packages/shared.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  nip                String    @unique
+  email              String    @unique
+  passwordHash       String
+  role               String // OPERATOR | AKUNTANSI | MANAJEMEN | ADMIN
+  bidang             String    @default("")
+  position           String    @default("")
+  skRole             String    @default("")
+  skNomor            String    @default("")
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  sessions           Session[]
+  materialsInput     Material[] @relation("InputBy")
+  materialsValidated Material[] @relation("ValidatedBy")
+  materialsDecided   Material[] @relation("DecidedBy")
+  materialsExecuted  Material[] @relation("ExecutedBy")
+  files              MaterialFile[]
+  logs               ActivityLog[]
+  reads              NotificationRead[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Location {
+  id          String     @id @default(cuid())
+  code        String     @default("")
+  name        String
+  unit        String     @default("")
+  description String     @default("")
+  isActive    Boolean    @default(true)
+  materials   Material[]
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  code        String     @default("")
+  name        String
+  description String     @default("")
+  isActive    Boolean    @default(true)
+  materials   Material[]
+}
+
+// Nomor urut kode material per tahun, dinaikkan atomik di dalam transaksi (D-09, BR-06).
+model CodeSequence {
+  year Int @id
+  last Int @default(0)
+}
+
+model Material {
+  id                   String    @id @default(cuid())
+  kodeMaterial         String    @unique
+  namaMaterial         String
+  nomorAset            String?
+  categoryId           String
+  bidang               String // OPERASI | PEMELIHARAAN
+  locationId           String?
+  lokasiLainnya        String?
+  jumlah               Int
+  satuan               String
+  kondisi              String
+  tanggalInventarisasi DateTime
+  lamaIdleBulan        Float
+  nilaiEstimasi        Float // rupiah bulat (dijaga zod); Float presisi integer s/d 9e15, hindari repot serialisasi BigInt
+  klasifikasiAwal      String
+  klasifikasiFinal     String?
+  alasanIdle           String
+  deskripsiKondisi     String
+  dokumenPendukungNama String?
+  catatanOperator      String?
+  catatanAkuntansi     String?
+  catatanManajemen     String?
+  alasanPenolakan      String?
+  tindakanEksekusi     String?
+  nomorSuratEksekusi   String?
+  catatanEksekusi      String?
+  status               String
+  inputById            String
+  validatedById        String?
+  validatedAt          DateTime?
+  decidedById          String?
+  decidedAt            DateTime?
+  decision             String? // APPROVED | REJECTED
+  executedById         String?
+  executedAt           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+
+  category    Category       @relation(fields: [categoryId], references: [id])
+  location    Location?      @relation(fields: [locationId], references: [id])
+  inputBy     User           @relation("InputBy", fields: [inputById], references: [id])
+  validatedBy User?          @relation("ValidatedBy", fields: [validatedById], references: [id])
+  decidedBy   User?          @relation("DecidedBy", fields: [decidedById], references: [id])
+  executedBy  User?          @relation("ExecutedBy", fields: [executedById], references: [id])
+  files       MaterialFile[]
+  timeline    TimelineStep[]
+  logs        ActivityLog[]
+  notifications Notification[]
+
+  @@index([status])
+  @@index([tanggalInventarisasi])
+  @@index([lamaIdleBulan])
+}
+
+model MaterialFile {
+  id           String   @id @default(cuid())
+  materialId   String
+  kind         String // FOTO_UTAMA | FOTO_TAMBAHAN | DOKUMEN
+  path         String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String
+  createdAt    DateTime @default(now())
+  material     Material @relation(fields: [materialId], references: [id])
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+
+  @@index([materialId])
+}
+
+model TimelineStep {
+  id         String    @id @default(cuid())
+  materialId String
+  stepCode   String // TL-1 … TL-6
+  title      String
+  order      Int
+  status     String // PENDING | IN_PROGRESS | COMPLETED | REJECTED
+  timestamp  DateTime?
+  actorId    String?
+  actorName  String?
+  actorRole  String?
+  notes      String?
+  material   Material  @relation(fields: [materialId], references: [id])
+
+  @@unique([materialId, stepCode])
+}
+
+// Hanya ditambah, tidak pernah diubah/dihapus (FR-LOG-05). Nama/peran pelaku disalin.
+model ActivityLog {
+  id            String    @id @default(cuid())
+  timestamp     DateTime  @default(now())
+  userId        String
+  userName      String
+  userRole      String
+  actionType    String
+  activity      String
+  materialId    String?
+  materialKode  String?
+  materialNama  String?
+  statusSebelum String?
+  statusSesudah String?
+  catatan       String?
+  user          User      @relation(fields: [userId], references: [id])
+  material      Material? @relation(fields: [materialId], references: [id])
+
+  @@index([timestamp])
+  @@index([materialId])
+}
+
+model Notification {
+  id          String             @id @default(cuid())
+  title       String
+  message     String
+  type        String // INFO | WARNING | SUCCESS | URGENT
+  materialId  String?
+  targetRoles String // JSON array peran, mis. ["AKUNTANSI","ADMIN"]
+  createdAt   DateTime           @default(now())
+  material    Material?          @relation(fields: [materialId], references: [id])
+  reads       NotificationRead[]
+
+  @@index([createdAt])
+}
+
+model NotificationRead {
+  notificationId String
+  userId         String
+  readAt         DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+}
