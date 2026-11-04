@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode, type RefObject } from 'react';
 import { Loader2 } from 'lucide-react';
-import { ROLE, STATUS, type Role, type Status } from '@simantap/shared';
+import { KLASIFIKASI, KONDISI, ROLE, STATUS, type Klasifikasi, type Kondisi, type Role, type Status } from '@simantap/shared';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -11,7 +11,28 @@ export const Badge = ({ className, children }: { className: string; children: Re
 export const RoleBadge = ({ role }: { role: Role }) => <Badge className={ROLE[role].color}>{role}</Badge>;
 export const StatusBadge = ({ status }: { status: Status }) => <Badge className={STATUS[status].color}>{STATUS[status].label}</Badge>;
 
-export const Spinner = ({ className = 'size-4' }: { className?: string }) => <Loader2 className={cx('animate-spin', className)} aria-hidden />;
+export const KondisiBadge = ({ kondisi }: { kondisi: Kondisi }) => <Badge className={KONDISI[kondisi].color}>{KONDISI[kondisi].label}</Badge>;
+export const KlasifikasiBadge = ({ k }: { k: Klasifikasi }) => <Badge className={KLASIFIKASI[k].color}>{KLASIFIKASI[k].label}</Badge>;
+
+// Chip lama idle: merah bila > 3 bulan (BR-01/BR-02).
+export const IdleChip = ({ bulan }: { bulan: number }) =>
+  bulan > 3 ? (
+    <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">IDLE {bulan} BLN</span>
+  ) : (
+    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-600">Idle {bulan} bln</span>
+  );
+
+export const lokasiLabel = (m: { location: { name: string } | null; lokasiLainnya: string | null }) => m.location?.name ?? m.lokasiLainnya ?? '-';
+
+export const EmptyState = ({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) => (
+  <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+    {icon}
+    <p className="mt-3 font-semibold text-slate-900">{title}</p>
+    {children && <div className="mt-1 text-sm text-slate-500">{children}</div>}
+  </div>
+);
+
+export const Spinner =({ className = 'size-4' }: { className?: string }) => <Loader2 className={cx('animate-spin', className)} aria-hidden />;
 
 export const initials = (name: string) =>
   name

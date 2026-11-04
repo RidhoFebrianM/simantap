@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocation, useNavigate } from 'react-router';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import type { Status, WorkflowAction } from '@simantap/shared';
 import { api, ApiError } from '../lib/api';
-import type { MasterItem, Me, Notification, Summary, User } from '../lib/types';
+import type { MasterItem, MaterialDetail, MaterialListItem, Me, Notification, Page, Summary, User } from '../lib/types';
 
 import { ME_KEY } from '../lib/queryClient';
 export { ME_KEY };
@@ -57,6 +60,41 @@ export function useChangePassword() {
 
 export const useLocations = () => useQuery({ queryKey: ['locations'], queryFn: () => api<MasterItem[]>('/locations'), staleTime: 60_000 });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => api<MasterItem[]>('/categories'), staleTime: 60_000 });
+
+export const useMaterial = (id: string) => useQuery({ queryKey: ['materials', 'detail', id], queryFn: () => api<MaterialDetail>(`/materials/${id}`) });
+
+export const useMaterialQueue = (status: Status) =>
+  useQuery({ queryKey: ['materials', 'queue', status], queryFn: () => api<Page<MaterialListItem>>(`/materials?status=${status}&pageSize=100&order=asc`) });
+
+// Semua data kecuali profil & master di-refetch setelah perubahan.
+export const invalidateData = (qc: QueryClient) =>
+  qc.invalidateQueries({ predicate: (q) => !['me', 'locations', 'categories'].includes(q.queryKey[0] as string) });
+
+const ACTION_MSG: Record<WorkflowAction, string> = {
+  validate: 'Validasi tersimpan, usulan diteruskan ke Manajemen',
+  approve: 'Usulan disetujui',
+  reject: 'Usulan ditolak',
+  execute: 'Proses SIMANTAP selesai',
+};
+
+export function useWorkflow(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ action, body }: { action: WorkflowAction; body: object }) => api<MaterialDetail>(`/materials/${id}/${action}`, { body }),
+    onSuccess: (_d, { action }) => {
+      toast.success(ACTION_MSG[action]);
+      invalidateData(qc);
+    },
+  });
+}
+
+// Buka modal detail di atas halaman saat ini (pola "background location").
+export function useOpenMaterial() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return (id: string, tab?: 'detail' | 'timeline' | 'action') =>
+    navigate(`/materials/${id}`, { state: { background: (location.state as { background?: unknown } | null)?.background ?? location, tab } });
+}
 
 export const useSummary = () => useQuery({ queryKey: ['summary'], queryFn: () => api<Summary>('/dashboard/summary') });
 

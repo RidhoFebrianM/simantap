@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { AlertTriangle, Bell, CheckCircle2, ChevronDown, Info, KeyRound, LogOut, Menu, Search, Siren, X } from 'lucide-react';
 import { formatJam, formatTanggalWaktu, NOTIF_TYPE, type NotifType } from '@simantap/shared';
-import { useCurrentUser, useLogout, useMarkRead, useNotifications, useSync } from '../../hooks/data';
+import { useCurrentUser, useLogout, useMarkRead, useNotifications, useOpenMaterial, useSync } from '../../hooks/data';
 import { ROUTES } from '../../lib/nav';
 import type { Notification } from '../../lib/types';
 import { cx, initials, RoleBadge, useDismiss } from '../ui';
@@ -81,6 +81,7 @@ function NotificationBell() {
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
   const navigate = useNavigate();
+  const openMaterial = useOpenMaterial();
   const { data } = useNotifications();
   const mark = useMarkRead();
   const unread = data?.unreadCount ?? 0;
@@ -88,7 +89,8 @@ function NotificationBell() {
   const openItem = (n: Notification) => {
     if (!n.readAt) mark.mutate(n.id);
     close();
-    navigate(n.materialId ? ROUTES.material(n.materialId) : ROUTES.monitoring);
+    if (n.materialId) openMaterial(n.materialId);
+    else navigate(ROUTES.monitoring);
   };
 
   return (

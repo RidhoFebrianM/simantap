@@ -3,7 +3,7 @@
 Sistem Inventarisasi Material Terintegrasi Akuntansi & Pemeliharaan, PLN Indonesia Power UBP Kepulauan Riau.
 Spesifikasi lengkap: [`PRD_SIMANTAP.md`](PRD_SIMANTAP.md). Keputusan di luar PRD: [`DECISIONS.md`](DECISIONS.md).
 
-> Status: **Tahap 3 (Inventarisasi)** dari 7 tahap di PRD §14 selesai. Halaman modul lain masih kerangka; diisi di Tahap 4–6.
+> Status: **Tahap 4 (Alur)** dari 7 tahap di PRD §14 selesai. Dashboard, Database, Monitoring, Notifikasi, Audit Trail, Laporan, Master Data masih kerangka; diisi di Tahap 5–6.
 
 ## Prasyarat
 Node.js 20+ (diuji di 22), npm 10+.
@@ -14,6 +14,7 @@ npm install                 # juga menjalankan prisma generate
 cp .env.example .env        # isi SESSION_SECRET & SEED_DEFAULT_PASSWORD
 npm run db:migrate          # buat database SQLite (prisma/dev.db)
 npm run db:seed             # 6 lokasi, 6 kategori, 4 akun
+npm run seed:demo           # opsional: 12 material contoh (semua status), hanya pada DB kosong
 npm run dev                 # web http://localhost:5173, API http://localhost:3000/api
 ```
 

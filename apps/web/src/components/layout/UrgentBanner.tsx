@@ -1,13 +1,13 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { AlertTriangle } from 'lucide-react';
 import { formatRupiah } from '@simantap/shared';
-import { useSummary } from '../../hooks/data';
+import { useOpenMaterial, useSummary } from '../../hooks/data';
 import { ROUTES } from '../../lib/nav';
 
 // FR-LAY-04: tampil di atas setiap halaman selama ada material urgent (BR-01).
 export function UrgentBanner() {
   const urgent = useSummary().data?.urgent;
-  const navigate = useNavigate();
+  const openMaterial = useOpenMaterial();
   if (!urgent?.count) return null;
 
   return (
@@ -25,7 +25,7 @@ export function UrgentBanner() {
             Lihat Semua
           </Link>
           <button
-            onClick={() => navigate(ROUTES.material(urgent.items[0]!.id))}
+            onClick={() => openMaterial(urgent.items[0]!.id)}
             className="rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-red-700 hover:bg-red-50"
           >
             PROSES SEKARANG
@@ -35,9 +35,9 @@ export function UrgentBanner() {
       <ul className="mt-3 flex flex-wrap gap-2">
         {urgent.items.map((m) => (
           <li key={m.id}>
-            <Link to={ROUTES.material(m.id)} className="inline-block max-w-72 truncate rounded-full bg-white/15 px-3 py-1 text-xs hover:bg-white/25">
+            <button onClick={() => openMaterial(m.id)} className="inline-block max-w-72 truncate rounded-full bg-white/15 px-3 py-1 text-xs hover:bg-white/25">
               <span className="font-semibold">{m.kodeMaterial}</span> · {m.lamaIdleBulan} bln · {m.namaMaterial}
-            </Link>
+            </button>
           </li>
         ))}
       </ul>

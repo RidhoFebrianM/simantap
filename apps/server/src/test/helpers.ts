@@ -25,6 +25,35 @@ export async function createUser(role: Role, opts: { mustChangePassword?: boolea
   });
 }
 
+export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+// Material baru lewat API (alur nyata), sebagai OPERATOR baru. Mengembalikan detail material.
+export async function inputMaterial(over: Record<string, string> = {}) {
+  const category = (await prisma.category.findFirst()) ?? (await prisma.category.create({ data: { name: 'Uji' } }));
+  const { agent } = await loginAs('OPERATOR');
+  const fields: Record<string, string> = {
+    kodeMaterial: 'MTR-2026-001',
+    namaMaterial: 'Material Uji Alur',
+    categoryId: category.id,
+    bidang: 'OPERASI',
+    lokasiLainnya: 'Dermaga',
+    jumlah: '1',
+    satuan: 'Unit',
+    kondisi: 'RUSAK_BERAT',
+    tanggalInventarisasi: '2026-01-10',
+    lamaIdleBulan: '4',
+    nilaiEstimasi: '1000000',
+    klasifikasiAwal: 'BELUM_DITENTUKAN',
+    alasanIdle: 'Uji alur',
+    ...over,
+  };
+  let r = agent.post('/api/materials');
+  for (const [k, v] of Object.entries(fields)) r = r.field(k, v);
+  const res = await r.attach('foto', PNG, { filename: 'f.png', contentType: 'image/png' });
+  if (res.status !== 201) throw new Error(`input material gagal: ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body as { id: string; kodeMaterial: string };
+}
+
 // Agent supertest yang menyimpan cookie sesi.
 export async function loginAs(role: Role, opts?: Parameters<typeof createUser>[1]) {
   const user = await createUser(role, opts);

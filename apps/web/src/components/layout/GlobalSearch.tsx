@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Package, Search } from 'lucide-react';
 import { BIDANG_MATERIAL } from '@simantap/shared';
 import { api } from '../../lib/api';
-import { ROUTES } from '../../lib/nav';
+import { useOpenMaterial } from '../../hooks/data';
 import type { MaterialListItem, Page } from '../../lib/types';
 import { Spinner, useDismiss } from '../ui';
 
@@ -15,7 +14,7 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const navigate = useNavigate();
+  const openMaterial = useOpenMaterial();
   useDismiss(ref, open, () => setOpen(false));
 
   useEffect(() => {
@@ -33,7 +32,7 @@ export function GlobalSearch({ autoFocus, onDone }: { autoFocus?: boolean; onDon
     setText('');
     setOpen(false);
     onDone?.();
-    navigate(ROUTES.material(id));
+    openMaterial(id);
   };
 
   return (

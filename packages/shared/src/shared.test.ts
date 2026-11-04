@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canAct,
   canTransition,
+  hasPendingAction,
+  waitingRoles,
+  WORKFLOW,
   effectiveKlasifikasi,
   formatKodeMaterial,
   formatRupiah,
@@ -25,6 +29,19 @@ describe('transisi status', () => {
     for (const from of STATUSES)
       for (const to of STATUSES)
         expect(canTransition(from, to)).toBe(sah.some(([a, b]) => a === from && b === to));
+  });
+});
+
+describe('matriks aksi alur', () => {
+  it('konsisten dengan transisi & peran §3.3', () => {
+    for (const w of Object.values(WORKFLOW)) expect(canTransition(w.from, w.to)).toBe(true);
+    expect(canAct('validate', 'AKUNTANSI', 'MENUNGGU_VALIDASI_AKUNTANSI')).toBe(true);
+    expect(canAct('validate', 'OPERATOR', 'MENUNGGU_VALIDASI_AKUNTANSI')).toBe(false);
+    expect(canAct('approve', 'MANAJEMEN', 'MENUNGGU_VALIDASI_AKUNTANSI')).toBe(false);
+    expect(canAct('execute', 'ADMIN', 'DISETUJUI')).toBe(true);
+    expect(waitingRoles('SELESAI')).toBeNull();
+    expect(hasPendingAction('MANAJEMEN', 'MENUNGGU_APPROVAL')).toBe(true);
+    expect(hasPendingAction('ADMIN', 'MENUNGGU_APPROVAL')).toBe(false);
   });
 });
 

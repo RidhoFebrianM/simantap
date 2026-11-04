@@ -18,7 +18,7 @@ import {
 } from '@simantap/shared';
 import { Modal } from '../components/Modal';
 import { cx, PageHeader, Spinner } from '../components/ui';
-import { useCategories, useCurrentUser, useLocations } from '../hooks/data';
+import { useCategories, useCurrentUser, useLocations, useOpenMaterial } from '../hooks/data';
 import { api, ApiError } from '../lib/api';
 import { ROUTES } from '../lib/nav';
 import type { MaterialDetail } from '../lib/types';
@@ -100,6 +100,7 @@ const Section = ({ no, title, children }: { no: number; title: string; children:
 export function InventoryPage() {
   const { user, config } = useCurrentUser();
   const navigate = useNavigate();
+  const openMaterial = useOpenMaterial();
   const qc = useQueryClient();
   const locations = useLocations();
   const categories = useCategories();
@@ -436,9 +437,16 @@ export function InventoryPage() {
             <Link to={ROUTES.database} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               Lihat Database
             </Link>
-            <Link to={saved ? ROUTES.material(saved.id) : '#'} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            <button
+              onClick={() => {
+                const id = saved!.id;
+                reset();
+                openMaterial(id);
+              }}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            >
               Lihat Detail Item
-            </Link>
+            </button>
           </>
         }
       >

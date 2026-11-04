@@ -1,4 +1,23 @@
-import type { Klasifikasi, KlasifikasiFinal, Status } from './enums';
+import type { Klasifikasi, KlasifikasiFinal, Role, Status } from './enums';
+
+// PRD §3.3 — aksi alur: peran yang diizinkan, status asal, status tujuan. Dipakai server (otorisasi) & UI (tombol).
+export const WORKFLOW = {
+  validate: { roles: ['AKUNTANSI'], from: 'MENUNGGU_VALIDASI_AKUNTANSI', to: 'MENUNGGU_APPROVAL' },
+  approve: { roles: ['MANAJEMEN'], from: 'MENUNGGU_APPROVAL', to: 'DISETUJUI' },
+  reject: { roles: ['MANAJEMEN'], from: 'MENUNGGU_APPROVAL', to: 'DITOLAK' },
+  execute: { roles: ['AKUNTANSI', 'ADMIN'], from: 'DISETUJUI', to: 'SELESAI' },
+} as const satisfies Record<string, { roles: readonly Role[]; from: Status; to: Status }>;
+export type WorkflowAction = keyof typeof WORKFLOW;
+
+// Peran yang sedang ditunggu untuk status tertentu (null = status final).
+export const waitingRoles = (status: Status): readonly Role[] | null =>
+  Object.values(WORKFLOW).find((w) => w.from === status)?.roles ?? null;
+
+export const canAct = (action: WorkflowAction, role: Role, status: Status) =>
+  (WORKFLOW[action].roles as readonly Role[]).includes(role) && WORKFLOW[action].from === status;
+
+// FR-DTL-05: pengguna punya tindakan tertunda pada material ini.
+export const hasPendingAction = (role: Role, status: Status) => waitingRoles(status)?.includes(role) ?? false;
 
 // PRD §4.2 — satu-satunya transisi yang sah.
 const TRANSITIONS: Record<Status, readonly Status[]> = {

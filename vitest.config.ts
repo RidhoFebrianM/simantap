@@ -8,5 +8,7 @@ export default defineConfig({
     include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'],
     env: TEST_ENV,
     globalSetup: ['./apps/server/src/test/global-setup.ts'],
+    // Semua file test API berbagi satu DB test; jalankan berurutan agar hitungan (badge, antrean) tidak saling ganggu.
+    fileParallelism: false,
   },
 });

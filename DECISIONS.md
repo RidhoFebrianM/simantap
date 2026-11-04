@@ -28,3 +28,11 @@ Keputusan yang tidak diatur eksplisit di PRD, atau default sementara untuk perta
 | K-22 | 2026-11-04 | CSP helmet menambah `img-src blob:` | Pratinjau foto sebelum unggah |
 | K-23 | 2026-11-04 | Field angka di skema shared: string kosong = "wajib diisi", bukan 0 | `z.coerce.number('')` menghasilkan 0 sehingga Estimasi Nilai kosong lolos (ditemukan saat uji browser) |
 | K-24 | 2026-11-04 | `GET /locations` & `/categories` (Tahap 3) hanya mengembalikan item aktif; pengelolaan menyusul Tahap 6 | Kebutuhan pilihan form |
+| K-25 | 2026-11-04 | Matriks aksi alur (`WORKFLOW` di shared: peran, status asal, status tujuan) dipakai server untuk otorisasi dan UI untuk tombol/penanda tertunda | Satu sumber kebenaran §3.3; D-08 |
+| K-26 | 2026-11-04 | Transisi memakai `updateMany WHERE status = asal`; bila 0 baris → 409 | Dua pengguna memutus usulan yang sama bersamaan: hanya satu yang berhasil, log/notifikasi tidak ganda |
+| K-27 | 2026-11-04 | Modal detail (M-01) memakai pola *background location*: dibuka di atas halaman asal; dibuka langsung dari URL → di atas Database Material; tutup = kembali | §10.3 & TC-15: `/materials/:id` dapat dibagikan dan tombol Back berfungsi |
+| K-28 | 2026-11-04 | Antrean Validasi/Approval menampilkan maks. 100 item terlama (FIFO) beserta jumlah total | Volume antrean wajar; paginasi penuh bila nanti diperlukan |
+| K-29 | 2026-11-04 | Cetak modal detail mencetak tab yang sedang terbuka | `window.print()` + CSS print; laporan resmi lengkap ada di modul Laporan (Tahap 6) |
+| K-30 | 2026-11-04 | `seed:demo` (12 material, semua status) dibuat lewat service alur yang sama dan hanya berjalan pada database tanpa material; foto = PNG warna polos | Data uji konsisten dengan alur nyata (timeline, log, notifikasi); FR-INV-04 |
+| K-31 | 2026-11-04 | Test file dijalankan berurutan (`fileParallelism: false`) | Semua file test berbagi satu DB test; hitungan badge/antrean tidak boleh saling ganggu |
+| K-32 | 2026-11-04 | FR-DTL-07 (edit material, Should) belum dibuat | Must didahulukan (§1 label prioritas) |
