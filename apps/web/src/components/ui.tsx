@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode, type RefObject } from 'react';
 import { Loader2 } from 'lucide-react';
-import { KLASIFIKASI, KONDISI, ROLE, STATUS, type Klasifikasi, type Kondisi, type Role, type Status } from '@simantap/shared';
+import { formatAngka, KLASIFIKASI, KONDISI, ROLE, STATUS, type Klasifikasi, type Kondisi, type Role, type Status } from '@simantap/shared';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -17,9 +17,9 @@ export const KlasifikasiBadge = ({ k }: { k: Klasifikasi }) => <Badge className=
 // Chip lama idle: merah bila > 3 bulan (BR-01/BR-02).
 export const IdleChip = ({ bulan }: { bulan: number }) =>
   bulan > 3 ? (
-    <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">IDLE {bulan} BLN</span>
+    <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">IDLE {formatAngka(bulan)} BLN</span>
   ) : (
-    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-600">Idle {bulan} bln</span>
+    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-600">Idle {formatAngka(bulan)} bln</span>
   );
 
 export const lokasiLabel = (m: { location: { name: string } | null; lokasiLainnya: string | null }) => m.location?.name ?? m.lokasiLainnya ?? '-';

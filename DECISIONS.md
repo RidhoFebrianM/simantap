@@ -36,3 +36,11 @@ Keputusan yang tidak diatur eksplisit di PRD, atau default sementara untuk perta
 | K-30 | 2026-11-04 | `seed:demo` (12 material, semua status) dibuat lewat service alur yang sama dan hanya berjalan pada database tanpa material; foto = PNG warna polos | Data uji konsisten dengan alur nyata (timeline, log, notifikasi); FR-INV-04 |
 | K-31 | 2026-11-04 | Test file dijalankan berurutan (`fileParallelism: false`) | Semua file test berbagi satu DB test; hitungan badge/antrean tidak boleh saling ganggu |
 | K-32 | 2026-11-04 | FR-DTL-07 (edit material, Should) belum dibuat | Must didahulukan (§1 label prioritas) |
+| K-33 | 2026-11-04 | Satu definisi filter material (`materialQuery`) untuk daftar, monitoring, ekspor, dan laporan; parameter divalidasi zod (400 bila tak valid); `status` boleh berisi beberapa nilai dipisah koma | FR-DB-05/FR-MON-02/FR-RPT-02 konsisten |
+| K-34 | 2026-11-04 | Ringkasan KPI & data grafik dihitung oleh `summarize()` di shared dari kolom minimum semua material aktif | §18: dashboard, monitoring, laporan memakai angka yang sama |
+| K-35 | 2026-11-04 | KPI "Idle > 3 Bulan" = BR-01 (belum selesai/ditolak); grafik "Umur Idle" = BR-02 atas seluruh material | Keduanya definisi PRD; subjudul grafik menjelaskan perbedaannya |
+| K-36 | 2026-11-04 | Ekspor Excel/PDF dibuat di browser (exceljs, jspdf + autotable, dimuat lazy) dari `GET /materials?all=1` (maks. 10.000 baris); Print = PDF yang sama dengan dialog cetak | Semua baris sesuai filter, bukan hanya halaman tampil; bundle utama tetap kecil |
+| K-37 | 2026-11-04 | jspdf dipaksa ≥ 4.2.1 (`overrides`) | Versi ≤ 4.2.0 punya celah kritis; jspdf-autotable masih membawa 3.x |
+| K-38 | 2026-11-04 | Filter, sort, halaman, dan tab disimpan di query string URL | §10.3: halaman bisa dibagikan & tombol Back berfungsi; kartu KPI/grafik dashboard membuka Database dengan filter terkait |
+| K-39 | 2026-11-04 | Grafik dashboard tanpa library (HTML/SVG); warna isi = token PRD; tiap batang/segmen berlabel nama + jumlah + persen | Palet status gagal pemisahan CVD (emerald↔rose) pada validator dataviz → identitas dibawa label langsung, bukan warna |
+| K-40 | 2026-11-04 | Angka desimal tampil gaya Indonesia (`formatAngka`, mis. 3,5 bln) | BR-07/BR-08 |

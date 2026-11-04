@@ -6,6 +6,7 @@ import { env, ROOT_DIR } from './env';
 import { checkOrigin, loadSession, requireAuth } from './middleware/auth';
 import { errorHandler, notFound } from './middleware/error';
 import { authRouter } from './routes/auth';
+import { activityLogsRouter } from './routes/activity-logs';
 import { dashboardRouter } from './routes/dashboard';
 import { filesRouter } from './routes/files';
 import { healthRouter } from './routes/health';
@@ -30,6 +31,7 @@ export function createApp() {
   // Semua di bawah ini wajib sesi (BR-10: pelaku selalu req.user).
   api.use(requireAuth);
   api.use('/dashboard', dashboardRouter);
+  api.use('/activity-logs', activityLogsRouter);
   api.use('/materials', materialsRouter);
   api.use('/files', filesRouter);
   api.use(masterRouter);

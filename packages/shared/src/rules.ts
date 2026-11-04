@@ -49,6 +49,66 @@ export const idleCategory = (bulan: number): IdleCategory => (bulan < 1 ? 'FRESH
 export const effectiveKlasifikasi = (m: { klasifikasiAwal: Klasifikasi; klasifikasiFinal?: Klasifikasi | null }) =>
   m.klasifikasiFinal ?? m.klasifikasiAwal;
 
+type SummaryRow = {
+  status: Status;
+  klasifikasiAwal: Klasifikasi;
+  klasifikasiFinal?: Klasifikasi | null;
+  lamaIdleBulan: number;
+  bidang: 'PEMELIHARAAN' | 'OPERASI';
+  nilaiEstimasi: number;
+};
+
+// Satu perhitungan ringkasan untuk dashboard, monitoring, dan laporan (§18: angka harus konsisten).
+export function summarize(rows: SummaryRow[]) {
+  const count = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
+  const byStatus = count(['MENUNGGU_VALIDASI_AKUNTANSI', 'MENUNGGU_APPROVAL', 'DISETUJUI', 'DITOLAK', 'SELESAI'] as const);
+  const byKlasifikasi = count(['ASET_TETAP', 'INVENTORY', 'LIMBAH_SCRAP', 'BELUM_DITENTUKAN'] as const);
+  const byIdle = count(['FRESH', 'MEDIUM', 'URGENT'] as const);
+  const byBidang = count(['PEMELIHARAAN', 'OPERASI'] as const);
+  let totalNilai = 0;
+  let urgent = 0;
+  let urgentNilai = 0;
+  for (const r of rows) {
+    byStatus[r.status]++;
+    byKlasifikasi[effectiveKlasifikasi(r)]++;
+    byIdle[idleCategory(r.lamaIdleBulan)]++;
+    byBidang[r.bidang]++;
+    totalNilai += r.nilaiEstimasi;
+    if (isUrgent(r)) {
+      urgent++;
+      urgentNilai += r.nilaiEstimasi;
+    }
+  }
+  return {
+    total: rows.length,
+    totalNilai,
+    urgent,
+    urgentNilai,
+    diproses: byStatus.DISETUJUI + byStatus.SELESAI,
+    byStatus,
+    byKlasifikasi,
+    byIdle,
+    byBidang,
+  };
+}
+export type MaterialSummary = ReturnType<typeof summarize>;
+
+// FR-MON-03: persen per sub-tahap. null = tahap ditolak.
+export function stageProgress(status: Status): { inventarisasi: number; validasi: number; approval: number | null; eksekusi: number } {
+  switch (status) {
+    case 'MENUNGGU_VALIDASI_AKUNTANSI':
+      return { inventarisasi: 100, validasi: 50, approval: 0, eksekusi: 0 };
+    case 'MENUNGGU_APPROVAL':
+      return { inventarisasi: 100, validasi: 100, approval: 50, eksekusi: 0 };
+    case 'DISETUJUI':
+      return { inventarisasi: 100, validasi: 100, approval: 100, eksekusi: 50 };
+    case 'DITOLAK':
+      return { inventarisasi: 100, validasi: 100, approval: null, eksekusi: 0 };
+    case 'SELESAI':
+      return { inventarisasi: 100, validasi: 100, approval: 100, eksekusi: 100 };
+  }
+}
+
 // BR-06 — urutan diambil server di dalam transaksi; ini hanya format.
 export const formatKodeMaterial = (year: number, seq: number) => `MTR-${year}-${String(seq).padStart(3, '0')}`;
 export const parseKodeSeq = (kode: string, year: number) => {

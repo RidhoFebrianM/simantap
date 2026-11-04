@@ -1,4 +1,4 @@
-import type { BidangMaterial, FileKind, Klasifikasi, KlasifikasiFinal, Kondisi, NotifType, Role, Status, TimelineStatus } from '@simantap/shared';
+import type { BidangMaterial, FileKind, Klasifikasi, KlasifikasiFinal, Kondisi, MaterialSummary, NotifType, Role, Status, TimelineStatus } from '@simantap/shared';
 
 export interface User {
   id: string;
@@ -29,6 +29,8 @@ export interface MasterItem {
 }
 
 export interface Summary {
+  summary: MaterialSummary;
+  latest: MaterialListItem[];
   counts: { validasi: number; approval: number; urgent: number };
   urgent: {
     count: number;

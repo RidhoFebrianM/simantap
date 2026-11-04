@@ -3,6 +3,8 @@ import {
   canAct,
   canTransition,
   hasPendingAction,
+  stageProgress,
+  summarize,
   waitingRoles,
   WORKFLOW,
   effectiveKlasifikasi,
@@ -66,6 +68,25 @@ describe('idle & klasifikasi', () => {
   it('klasifikasi efektif', () => {
     expect(effectiveKlasifikasi({ klasifikasiAwal: 'BELUM_DITENTUKAN', klasifikasiFinal: 'INVENTORY' })).toBe('INVENTORY');
     expect(effectiveKlasifikasi({ klasifikasiAwal: 'ASET_TETAP', klasifikasiFinal: null })).toBe('ASET_TETAP');
+  });
+});
+
+describe('summarize', () => {
+  it('menghitung KPI & data grafik dengan klasifikasi efektif dan BR-01', () => {
+    const s = summarize([
+      { status: 'MENUNGGU_VALIDASI_AKUNTANSI', klasifikasiAwal: 'BELUM_DITENTUKAN', lamaIdleBulan: 4, bidang: 'OPERASI', nilaiEstimasi: 100 },
+      { status: 'MENUNGGU_APPROVAL', klasifikasiAwal: 'ASET_TETAP', klasifikasiFinal: 'INVENTORY', lamaIdleBulan: 0.5, bidang: 'PEMELIHARAAN', nilaiEstimasi: 200 },
+      { status: 'SELESAI', klasifikasiAwal: 'LIMBAH_SCRAP', klasifikasiFinal: 'LIMBAH_SCRAP', lamaIdleBulan: 9, bidang: 'PEMELIHARAAN', nilaiEstimasi: 300 },
+      { status: 'DISETUJUI', klasifikasiAwal: 'ASET_TETAP', klasifikasiFinal: 'ASET_TETAP', lamaIdleBulan: 3, bidang: 'OPERASI', nilaiEstimasi: 400 },
+    ]);
+    expect(s).toMatchObject({ total: 4, totalNilai: 1000, urgent: 1, urgentNilai: 100, diproses: 2 });
+    expect(s.byKlasifikasi).toEqual({ ASET_TETAP: 1, INVENTORY: 1, LIMBAH_SCRAP: 1, BELUM_DITENTUKAN: 1 });
+    expect(s.byIdle).toEqual({ FRESH: 1, MEDIUM: 1, URGENT: 2 });
+    expect(s.byBidang).toEqual({ PEMELIHARAAN: 2, OPERASI: 2 });
+  });
+  it('progres sub-tahap', () => {
+    expect(stageProgress('DITOLAK').approval).toBeNull();
+    expect(Object.values(stageProgress('SELESAI'))).toEqual([100, 100, 100, 100]);
   });
 });
 

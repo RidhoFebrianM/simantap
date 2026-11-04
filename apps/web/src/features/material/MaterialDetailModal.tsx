@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Download, FileText, Package, Printer, X } from 'l
 import {
   BIDANG_MATERIAL,
   canAct,
+  formatAngka,
   formatRupiah,
   formatTanggal,
   formatTanggalWaktu,
@@ -130,7 +131,7 @@ function DetailTabView({ m }: { m: MaterialDetail }) {
     <div className="space-y-4">
       {urgent && (
         <p className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">
-          <AlertTriangle className="size-4 shrink-0" aria-hidden /> PRIORITAS DISPOSISI — material idle {m.lamaIdleBulan} bulan
+          <AlertTriangle className="size-4 shrink-0" aria-hidden /> PRIORITAS DISPOSISI — material idle {formatAngka(m.lamaIdleBulan)} bulan
         </p>
       )}
       {m.status === 'DITOLAK' && m.alasanPenolakan && (

@@ -1,13 +1,12 @@
 import { Router } from 'express';
-import type { Prisma } from '@prisma/client';
-import { approveSchema, executeSchema, materialCreateSchema, rejectSchema, STATUSES, validateSchema, WORKFLOW, type Status } from '@simantap/shared';
+import { approveSchema, executeSchema, materialCreateSchema, rejectSchema, validateSchema, WORKFLOW } from '@simantap/shared';
 import { approveMaterial, executeMaterial, rejectMaterial, validateMaterial } from '../services/workflow';
 import { prisma } from '../lib/prisma';
-import { ACTIVE, contains, pageParams } from '../lib/query';
+import { ACTIVE, EXPORT_MAX, materialListInclude, materialQuery, pageParams } from '../lib/query';
 import { materialUpload, removeUploaded, type UploadedFiles } from '../lib/upload';
 import { requireRole } from '../middleware/auth';
 import { HttpError } from '../middleware/error';
-import { createMaterial, materialDetailInclude, suggestNextCode } from '../services/materials';
+import { createMaterial, deleteMaterial, materialDetailInclude, suggestNextCode } from '../services/materials';
 
 export const materialsRouter = Router();
 
@@ -58,41 +57,20 @@ materialsRouter.get('/:id', async (req, res) => {
   res.json(m);
 });
 
-// `q` (pencarian global) + `status` (antrean validasi/approval). Filter/sort lain menyusul di Tahap 5 (FR-DB-05).
+// Filter, sort, paginasi di server (FR-DB-05). ?all=1 → semua baris sesuai filter (ekspor), maks. EXPORT_MAX.
 materialsRouter.get('/', async (req, res) => {
-  const q = String(req.query.q ?? '').trim();
-  const status = String(req.query.status ?? '');
-  if (status && !STATUSES.includes(status as Status)) throw new HttpError(400, 'Filter status tidak valid');
-  const { page, pageSize, skip, take } = pageParams(req.query);
-  const where: Prisma.MaterialWhereInput = {
-    ...ACTIVE,
-    ...(status && { status }),
-    ...(q && {
-      OR: [
-        { kodeMaterial: contains(q) },
-        { namaMaterial: contains(q) },
-        { nomorAset: contains(q) },
-        { lokasiLainnya: contains(q) },
-        { location: { name: contains(q) } },
-        { inputBy: { name: contains(q) } },
-      ],
-    }),
-  };
-  const [items, total] = await Promise.all([
-    prisma.material.findMany({
-      where,
-      orderBy: { createdAt: req.query.order === 'asc' ? 'asc' : 'desc' },
-      skip,
-      take,
-      include: {
-        location: { select: { name: true, unit: true } },
-        category: { select: { name: true } },
-        inputBy: { select: { name: true, nip: true } },
-        files: { where: { kind: 'FOTO_UTAMA' }, select: { id: true }, take: 1 },
-      },
-    }),
+  const { where, orderBy } = materialQuery(req.query);
+  const { page, pageSize, skip, take } = pageParams(req.query, 10, req.query.all === '1' ? EXPORT_MAX : 100);
+  const [items, total, sum] = await Promise.all([
+    prisma.material.findMany({ where, orderBy, skip, take, include: materialListInclude }),
     prisma.material.count({ where }),
+    prisma.material.aggregate({ where, _sum: { nilaiEstimasi: true } }),
   ]);
-  const totalNilai = (await prisma.material.aggregate({ where, _sum: { nilaiEstimasi: true } }))._sum.nilaiEstimasi ?? 0;
-  res.json({ items, total, totalNilai, page, pageSize });
+  res.json({ items, total, totalNilai: sum._sum.nilaiEstimasi ?? 0, page, pageSize });
+});
+
+// D-14: soft delete + audit log; material tetap ada di log & laporan historis.
+materialsRouter.delete('/:id', requireRole('ADMIN'), async (req, res) => {
+  await deleteMaterial(req.user!, req.params.id as string);
+  res.json({ ok: true });
 });

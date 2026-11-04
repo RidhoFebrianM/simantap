@@ -1,12 +1,14 @@
 import type { Prisma, User } from '@prisma/client';
 import {
   BIDANG_MATERIAL,
+  formatAngka,
   formatKodeMaterial,
   formatRupiah,
   KLASIFIKASI,
   TIMELINE_STEPS,
   todayWib,
   type MaterialCreateInput,
+  type Status,
 } from '@simantap/shared';
 import { prisma } from '../lib/prisma';
 import { HttpError } from '../middleware/error';
@@ -103,12 +105,27 @@ export async function createMaterial(actor: User, input: MaterialCreateInput, fi
       await notify(tx, {
         type: 'URGENT',
         title: 'Material Idle > 3 Bulan Ditambahkan',
-        message: `${kodeMaterial} – ${material.namaMaterial} telah idle ${input.lamaIdleBulan} bulan (${formatRupiah(input.nilaiEstimasi)}). Mohon segera diproses.`,
+        message: `${kodeMaterial} – ${material.namaMaterial} telah idle ${formatAngka(input.lamaIdleBulan)} bulan (${formatRupiah(input.nilaiEstimasi)}). Mohon segera diproses.`,
         materialId: material.id,
         targetRoles: ALL_ROLES,
       });
     }
     return material;
+  });
+}
+
+export async function deleteMaterial(actor: User, id: string) {
+  return prisma.$transaction(async (tx) => {
+    const m = await tx.material.findFirst({ where: { id, deletedAt: null } });
+    if (!m) throw new HttpError(404, 'Material tidak ditemukan');
+    await tx.material.update({ where: { id }, data: { deletedAt: new Date() } });
+    await logActivity(tx, actor, {
+      actionType: 'HAPUS_MATERIAL',
+      activity: 'Penghapusan Data Material',
+      material: m,
+      statusSebelum: m.status as Status,
+      catatan: 'Dihapus dari daftar aktif (soft delete)',
+    });
   });
 }
 

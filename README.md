@@ -3,7 +3,7 @@
 Sistem Inventarisasi Material Terintegrasi Akuntansi & Pemeliharaan, PLN Indonesia Power UBP Kepulauan Riau.
 Spesifikasi lengkap: [`PRD_SIMANTAP.md`](PRD_SIMANTAP.md). Keputusan di luar PRD: [`DECISIONS.md`](DECISIONS.md).
 
-> Status: **Tahap 4 (Alur)** dari 7 tahap di PRD §14 selesai. Dashboard, Database, Monitoring, Notifikasi, Audit Trail, Laporan, Master Data masih kerangka; diisi di Tahap 5–6.
+> Status: **Tahap 5 (Data & pantauan)** dari 7 tahap di PRD §14 selesai. Laporan dan Master Data masih kerangka; diisi di Tahap 6.
 
 ## Prasyarat
 Node.js 20+ (diuji di 22), npm 10+.

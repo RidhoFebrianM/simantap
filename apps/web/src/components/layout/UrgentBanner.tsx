@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { AlertTriangle } from 'lucide-react';
-import { formatRupiah } from '@simantap/shared';
+import { formatAngka, formatRupiah } from '@simantap/shared';
 import { useOpenMaterial, useSummary } from '../../hooks/data';
 import { ROUTES } from '../../lib/nav';
 
@@ -36,7 +36,7 @@ export function UrgentBanner() {
         {urgent.items.map((m) => (
           <li key={m.id}>
             <button onClick={() => openMaterial(m.id)} className="inline-block max-w-72 truncate rounded-full bg-white/15 px-3 py-1 text-xs hover:bg-white/25">
-              <span className="font-semibold">{m.kodeMaterial}</span> · {m.lamaIdleBulan} bln · {m.namaMaterial}
+              <span className="font-semibold">{m.kodeMaterial}</span> · {formatAngka(m.lamaIdleBulan)} bln · {m.namaMaterial}
             </button>
           </li>
         ))}

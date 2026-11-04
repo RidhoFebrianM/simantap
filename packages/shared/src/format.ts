@@ -3,6 +3,8 @@ export const APP_TIMEZONE = 'Asia/Jakarta';
 
 const num = new Intl.NumberFormat('id-ID');
 export const formatRupiah = (n: number) => `Rp ${num.format(Math.round(n))}`;
+// Angka umum gaya Indonesia (desimal koma): 1,5
+export const formatAngka = (n: number) => num.format(n);
 
 const tanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: APP_TIMEZONE });
 export const formatTanggal = (d: Date | string) => tanggal.format(new Date(d));

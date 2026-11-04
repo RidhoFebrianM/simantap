@@ -10,9 +10,14 @@ import { ApprovalPage, ValidationPage } from './features/workflow/QueuePages';
 import { useCurrentUser, useMe } from './hooks/data';
 import { canAccess, ROUTES } from './lib/nav';
 import { queryClient } from './lib/queryClient';
+import { ActivityLogPage } from './routes/ActivityLogPage';
 import { ChangePasswordPage } from './routes/ChangePasswordPage';
+import { DashboardPage } from './routes/DashboardPage';
+import { DatabasePage } from './routes/DatabasePage';
 import { InventoryPage } from './routes/InventoryPage';
 import { LoginPage } from './routes/LoginPage';
+import { MonitoringPage } from './routes/MonitoringPage';
+import { NotificationsPage } from './routes/NotificationsPage';
 import { AccessDenied, NotFound, Placeholder } from './routes/misc';
 
 function Guard({ path, children }: { path: string; children: ReactNode }) {
@@ -62,15 +67,15 @@ function AppRoutes() {
     <>
     <Routes location={pageLocation}>
       <Route element={<AppLayout />}>
-        {page(ROUTES.dashboard, <Placeholder title="Dashboard Inventarisasi Material" subtitle="Ringkasan material idle/rusak PLN IP UBP Kepri" stage={5} />)}
+        {page(ROUTES.dashboard, <DashboardPage />)}
         {page(ROUTES.inventory, <InventoryPage />)}
-        {page(ROUTES.database, <Placeholder title="Database Material" stage={5} />)}
+        {page(ROUTES.database, <DatabasePage />)}
         {page(ROUTES.validation, <ValidationPage />)}
         {page(ROUTES.approval, <ApprovalPage />)}
-        {page(ROUTES.monitoring, <Placeholder title="Monitoring & Tracking Progres Material" stage={5} />)}
+        {page(ROUTES.monitoring, <MonitoringPage />)}
         {page(ROUTES.reports, <Placeholder eyebrow="Modul Pelaporan Eksekutif" title="Laporan & Cetak Inventarisasi Material" stage={6} />)}
-        {page(ROUTES.notifications, <Placeholder title="Notifikasi & Peringatan Sistem" stage={5} />)}
-        {page(ROUTES.logs, <Placeholder eyebrow="Kepatuhan Audit & Transparansi" title="Riwayat Aktivitas & Audit Trail" stage={5} />)}
+        {page(ROUTES.notifications, <NotificationsPage />)}
+        {page(ROUTES.logs, <ActivityLogPage />)}
         {page(ROUTES.master, <Placeholder title="Master Data & Users" stage={6} />)}
         <Route path={ROUTES.changePassword} element={<ChangePasswordPage />} />
         <Route path="*" element={<NotFound />} />
